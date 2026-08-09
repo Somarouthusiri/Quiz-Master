@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Quizzes - QuizMaster{% endblock %}
+
+{% block content %}
+<section style="padding: 3rem 0;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Explore Quizzes</h1>
+        <p class="section-subtitle">Browse through our community and curated quiz library</p>
+      </div>
+      <a href="{{ url_for('create_quiz') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Create New Quiz
+      </a>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <form method="GET" action="{{ url_for('quizzes') }}" class="filter-bar">
+      <div class="search-input-group">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" name="q" class="search-input" placeholder="Search by title, description or topic..." value="{{ search_query }}">
+      </div>
+
+      <div class="filter-selects">
+        <select name="category" class="form-select" onchange="this.form.submit()">
+          <option value="All">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+
+        <select name="difficulty" class="form-select" onchange="this.form.submit()">
+          <option value="All">All Difficulties</option>
+          <option value="Easy" {% if selected_difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+          <option value="Medium" {% if selected_difficulty == 'Medium' %}selected{% endif %}>Medium</option>
+          <option value="Hard" {% if selected_difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+        </select>
+
+        <button type="submit" class="btn btn-secondary btn-sm">
+          <i class="fas fa-filter"></i> Apply
+        </button>
+
+        {% if search_query or (selected_category != 'All' and selected_category != '') or (selected_difficulty != 'All' and selected_difficulty != '') %}
+          <a href="{{ url_for('quizzes') }}" class="btn btn-outline btn-sm" title="Clear Filters">
+            <i class="fas fa-times"></i> Reset
+          </a>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Quiz Cards Grid -->
+    <div class="quiz-grid">
+      {% for quiz in quizzes %}
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+            <span class="badge badge-category">{{ quiz.category }}</span>
+            <span class="badge badge-{{ quiz.difficulty.lower() }}">{{ quiz.difficulty }}</span>
+          </div>
+
+          <h2 class="card-title">{{ quiz.title }}</h2>
+          <p class="card-desc">{{ quiz.description or 'No description provided.' }}</p>
+
+          <div class="card-meta">
+            <div class="card-meta-item">
+              <i class="fas fa-question-circle"></i> {{ quiz.question_count }} Questions
+            </div>
+            <div class="card-meta-item">
+              <i class="fas fa-clock"></i> {% if quiz.time_limit > 0 %}{{ quiz.time_limit }} mins{% else %}Untimed{% endif %}
+            </div>
+            <div class="card-meta-item">
+              <i class="fas fa-user-edit"></i> {{ quiz.creator.username }}
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: auto;">
+            <a href="{{ url_for('quiz_detail', quiz_id=quiz.id) }}" class="btn btn-primary btn-block">
+              <i class="fas fa-play"></i> Start Quiz
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3.5rem 1.5rem;">
+          <div style="font-size: 3rem; color: var(--text-dim); margin-bottom: 1rem;">
+            <i class="fas fa-search"></i>
+          </div>
+          <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem;">No Quizzes Found</h3>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Try adjusting your search criteria or create a brand new quiz.</p>
+          <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{{ url_for('quizzes') }}" class="btn btn-secondary">Clear Filters</a>
+            <a href="{{ url_for('create_quiz') }}" class="btn btn-primary"><i class="fas fa-plus-circle"></i> Create Quiz</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

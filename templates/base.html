@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Online Quiz Maker - Create, share, and challenge yourself with interactive quizzes across multiple topics.">
+  <title>{% block title %}Online Quiz Maker | Create & Challenge{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body data-logged-in="{% if current_user %}true{% else %}false{% endif %}">
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="{{ url_for('index') }}" class="brand-logo" id="navBrandLogo">
+        <div class="brand-icon">
+          <i class="fas fa-brain"></i>
+        </div>
+        <span>Quiz<span class="brand-gradient">Master</span></span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('index') }}" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+        <li>
+          {% if current_user %}
+            <a href="{{ url_for('quizzes') }}" class="nav-link" id="navExploreLink"><i class="fas fa-compass"></i> Explore Quizzes</a>
+          {% else %}
+            <a href="javascript:void(0)" class="nav-link auth-trigger" id="navExploreLink" data-auth-target="{{ url_for('quizzes') }}" data-auth-msg="Please log in to your account first to explore and take quizzes.">
+              <i class="fas fa-compass"></i> Explore Quizzes
+            </a>
+          {% endif %}
+        </li>
+        <li>
+          {% if current_user %}
+            <a href="{{ url_for('create_quiz') }}" class="nav-link" id="navCreateLink"><i class="fas fa-plus-circle"></i> Create Quiz</a>
+          {% else %}
+            <a href="javascript:void(0)" class="nav-link auth-trigger" id="navCreateLink" data-auth-target="{{ url_for('create_quiz') }}" data-auth-msg="Please log in to your account first to create and publish a quiz.">
+              <i class="fas fa-plus-circle"></i> Create Quiz
+            </a>
+          {% endif %}
+        </li>
+        {% if current_user %}
+          <li><a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          ☀️
+        </button>
+
+        {% if current_user %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm" id="userProfileBtn">
+            <i class="fas fa-user-circle"></i> {{ current_user.username }}
+          </a>
+          <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" id="logoutBtn" title="Sign Out">
+            <i class="fas fa-sign-out-alt"></i>
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm" id="navLoginBtn">Log In</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm" id="navRegisterBtn">Get Started</a>
+        {% endif %}
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Navigation Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Alerts -->
+  <div class="container alert-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span><i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-exclamation-circle{% elif category == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i> {{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Block -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <a href="{{ url_for('index') }}" class="brand-logo" style="margin-bottom: 0.5rem;">
+          <div class="brand-icon" style="width: 30px; height: 30px; font-size: 0.9rem;">
+            <i class="fas fa-brain"></i>
+          </div>
+          <span>Quiz<span class="brand-gradient">Master</span></span>
+        </a>
+        <p style="font-size: 0.85rem; color: var(--text-dim);">Build, take, and share interactive quizzes seamlessly.</p>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="{{ url_for('index') }}">Home</a></li>
+        <li>
+          {% if current_user %}
+            <a href="{{ url_for('quizzes') }}">Browse Quizzes</a>
+          {% else %}
+            <a href="javascript:void(0)" class="auth-trigger" data-auth-target="{{ url_for('quizzes') }}" data-auth-msg="Please log in to your account first to explore quizzes.">Browse Quizzes</a>
+          {% endif %}
+        </li>
+        <li>
+          {% if current_user %}
+            <a href="{{ url_for('create_quiz') }}">Create Quiz</a>
+          {% else %}
+            <a href="javascript:void(0)" class="auth-trigger" data-auth-target="{{ url_for('create_quiz') }}" data-auth-msg="Please log in to your account first to create a quiz.">Create Quiz</a>
+          {% endif %}
+        </li>
+        <li>
+          {% if current_user %}
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          {% else %}
+            <a href="javascript:void(0)" class="auth-trigger" data-auth-target="{{ url_for('dashboard') }}" data-auth-msg="Please log in to your account first to view your dashboard.">Dashboard</a>
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Auth Required Modal Dialog Popup -->
+  <div id="authRequiredModal" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close-btn" onclick="closeAuthModal()" aria-label="Close dialog">&times;</button>
+      <div class="modal-icon">
+        <i class="fas fa-lock"></i>
+      </div>
+      <h3 class="modal-title" id="authModalTitle">Login Required</h3>
+      <p class="modal-description" id="authModalMessage">
+        Please log in to your account first to access and participate in this feature.
+      </p>
+      <div class="modal-actions">
+        <a href="{{ url_for('login') }}" id="authModalLoginBtn" class="btn btn-primary btn-block btn-lg">
+          <i class="fas fa-sign-in-alt"></i> Log In Now
+        </a>
+        <a href="{{ url_for('register') }}" class="btn btn-secondary btn-block">
+          <i class="fas fa-user-plus"></i> Create an Account
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

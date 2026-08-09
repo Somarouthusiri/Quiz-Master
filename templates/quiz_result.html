@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Results: {{ quiz.title }} - QuizMaster{% endblock %}
+
+{% block content %}
+<section style="padding: 3rem 0 5rem;">
+  <div class="container container-narrow">
+
+    <!-- Result Summary Hero Card -->
+    <div class="result-hero">
+      <div style="margin-bottom: 1rem;">
+        <span class="badge badge-category">{{ quiz.category }}</span>
+      </div>
+
+      <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ quiz.title }}</h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Performance Summary & Detailed Answer Key</p>
+
+      <!-- Animated SVG Score Dial -->
+      <div class="score-circle-wrapper">
+        <svg class="score-circle-svg" viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6366f1" />
+              <stop offset="50%" stop-color="#a855f7" />
+              <stop offset="100%" stop-color="#06b6d4" />
+            </linearGradient>
+          </defs>
+          <circle class="score-circle-bg" cx="80" cy="80" r="70" />
+          <circle class="score-circle-progress" id="scoreCircleProgress" data-percentage="{{ attempt.percentage }}" cx="80" cy="80" r="70" />
+        </svg>
+
+        <div class="score-circle-text">
+          <div class="score-big-num">{{ attempt.score }}/{{ attempt.total_questions }}</div>
+          <div class="score-percent-sub">{{ attempt.percentage }}% Score</div>
+        </div>
+      </div>
+
+      <!-- Performance Feedback Message -->
+      <div style="margin-bottom: 2rem;">
+        {% if attempt.percentage >= 80 %}
+          <span class="badge badge-easy" style="font-size: 0.95rem; padding: 0.4rem 1.25rem;">
+            🏆 Outstanding Mastery!
+          </span>
+          <p style="color: var(--text-muted); margin-top: 0.75rem;">Exceptional performance! You have thoroughly mastered this topic.</p>
+        {% elif attempt.percentage >= 50 %}
+          <span class="badge badge-medium" style="font-size: 0.95rem; padding: 0.4rem 1.25rem;">
+            👏 Good Effort!
+          </span>
+          <p style="color: var(--text-muted); margin-top: 0.75rem;">You did well! Review the explanations below to refine your understanding.</p>
+        {% else %}
+          <span class="badge badge-hard" style="font-size: 0.95rem; padding: 0.4rem 1.25rem;">
+            💪 Keep Practicing!
+          </span>
+          <p style="color: var(--text-muted); margin-top: 0.75rem;">A great learning opportunity! Review each question breakdown below to level up.</p>
+        {% endif %}
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 2rem; text-align: center;">
+        <div style="padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+          <span style="color: var(--text-dim); font-size: 0.8rem;">Correct</span>
+          <span style="font-size: 1.25rem; font-weight: 700; color: var(--accent-emerald); display: block;">{{ attempt.score }}</span>
+        </div>
+        <div style="padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+          <span style="color: var(--text-dim); font-size: 0.8rem;">Incorrect</span>
+          <span style="font-size: 1.25rem; font-weight: 700; color: var(--accent-rose); display: block;">{{ attempt.total_questions - attempt.score }}</span>
+        </div>
+        <div style="padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+          <span style="color: var(--text-dim); font-size: 0.8rem;">Time Taken</span>
+          <span style="font-size: 1.25rem; font-weight: 700; color: var(--accent-cyan); display: block;">{{ attempt.time_taken_seconds }}s</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}" class="btn btn-primary" id="retakeQuizBtn">
+          <i class="fas fa-redo"></i> Retake Quiz
+        </a>
+        <a href="{{ url_for('quizzes') }}" class="btn btn-secondary">
+          <i class="fas fa-compass"></i> Explore Other Quizzes
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+          <i class="fas fa-chart-pie"></i> View Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Detailed Question-by-Question Breakdown -->
+    <div style="margin-top: 3.5rem;">
+      <div class="section-header" style="margin-bottom: 1.5rem;">
+        <div>
+          <h2 style="font-size: 1.5rem;">Question-by-Question Review</h2>
+          <p class="section-subtitle">Check your answers against the correct solutions</p>
+        </div>
+      </div>
+
+      {% for item in review_data %}
+        <div class="result-breakdown-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+            <span style="font-weight: 700; color: var(--text-dim); font-size: 0.9rem;">Question #{{ loop.index }}</span>
+            {% if item.is_correct %}
+              <span class="result-badge-correct"><i class="fas fa-check"></i> Correct (+1)</span>
+            {% else %}
+              <span class="result-badge-wrong"><i class="fas fa-times"></i> Incorrect (0)</span>
+            {% endif %}
+          </div>
+
+          <h3 style="font-size: 1.15rem; margin-bottom: 1rem;">{{ item.question.question_text }}</h3>
+
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
+            {% for opt in item.all_options %}
+              {% set is_selected = (item.selected_option and item.selected_option.id == opt.id) %}
+              {% set is_the_correct = opt.is_correct %}
+
+              <div class="review-option {% if is_the_correct %}correct-choice{% elif is_selected and not is_the_correct %}wrong-choice{% else %}neutral-choice{% endif %}"
+                   style="{% if not is_the_correct and not is_selected %}background: rgba(255,255,255,0.02); color: var(--text-dim); border: 1px solid var(--border-glass);{% endif %}">
+                
+                <span style="font-weight: 700; width: 24px;">
+                  {% if is_the_correct %}
+                    <i class="fas fa-check-circle" style="color: var(--accent-emerald);"></i>
+                  {% elif is_selected and not is_the_correct %}
+                    <i class="fas fa-times-circle" style="color: var(--accent-rose);"></i>
+                  {% else %}
+                    <i class="far fa-circle"></i>
+                  {% endif %}
+                </span>
+                
+                <span>{{ opt.option_text }}</span>
+
+                {% if is_selected and is_the_correct %}
+                  <span style="margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--accent-emerald);">Your Choice (Correct)</span>
+                {% elif is_selected and not is_the_correct %}
+                  <span style="margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--accent-rose);">Your Choice</span>
+                {% elif is_the_correct %}
+                  <span style="margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--accent-emerald);">Correct Answer</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if item.question.explanation %}
+            <div class="review-explanation">
+              <strong><i class="fas fa-lightbulb" style="color: var(--accent-amber);"></i> Explanation:</strong>
+              {{ item.question.explanation }}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Animate the SVG circular progress dial
+  document.addEventListener('DOMContentLoaded', () => {
+    const circle = document.getElementById('scoreCircleProgress');
+    if (circle) {
+      const percentage = parseFloat(circle.getAttribute('data-percentage') || '0');
+      const radius = 70;
+      const circumference = 2 * Math.PI * radius; // ~440
+      const offset = circumference - (percentage / 100) * circumference;
+      
+      setTimeout(() => {
+        circle.style.strokeDashoffset = offset;
+      }, 200);
+    }
+  });
+</script>
+{% endblock %}

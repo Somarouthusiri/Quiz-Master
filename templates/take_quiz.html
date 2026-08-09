@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Taking: {{ quiz.title }} - QuizMaster{% endblock %}
+
+{% block content %}
+<section style="padding: 2.5rem 0 4rem;">
+  <div class="container quiz-player-container" id="quizPlayerContainer" data-quiz-id="{{ quiz.id }}" data-time-limit="{{ quiz.time_limit }}">
+
+    <!-- Header bar with Timer and Title -->
+    <div class="quiz-header-bar">
+      <div>
+        <span class="badge badge-category" style="margin-bottom: 0.35rem;">{{ quiz.category }}</span>
+        <h1 style="font-size: 1.3rem; margin: 0;">{{ quiz.title }}</h1>
+      </div>
+
+      <div class="timer-box" id="timerBox">
+        <i class="fas fa-stopwatch"></i>
+        <span id="quizTimer">--:--</span>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted);">
+      <span id="questionCounter">Loading questions...</span>
+      <span id="answeredCountText">0/{{ quiz.question_count }} answered</span>
+    </div>
+
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="progressBarFill"></div>
+    </div>
+
+    <!-- Question Box -->
+    <div class="quiz-question-card">
+      <h2 class="quiz-question-text" id="questionText">Loading question...</h2>
+
+      <div class="options-list" id="optionsContainer">
+        <!-- Options dynamically inserted via JS -->
+      </div>
+    </div>
+
+    <!-- Footer Controls -->
+    <div class="quiz-nav-footer">
+      <button type="button" class="btn btn-secondary" id="prevQuestionBtn" style="display: none;">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+
+      <div style="margin-left: auto; display: flex; gap: 0.75rem;">
+        <button type="button" class="btn btn-primary" id="nextQuestionBtn">
+          Next <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="submitQuizBtn" style="display: none; background: var(--accent-emerald);">
+          <i class="fas fa-check-circle"></i> Submit Quiz
+        </button>
+      </div>
+    </div>
+
+    <!-- Question Palette -->
+    <div style="margin-top: 2rem;">
+      <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
+        Question Navigator
+      </span>
+      <div class="palette-grid" id="questionPalette">
+        <!-- Palette numbers dynamically inserted -->
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/quiz_player.js') }}"></script>
+{% endblock %}

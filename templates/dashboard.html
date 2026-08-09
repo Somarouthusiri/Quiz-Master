@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - QuizMaster{% endblock %}
+
+{% block content %}
+<section style="padding: 3.5rem 0;">
+  <div class="container">
+
+    <!-- User Header Profile -->
+    <div class="card" style="margin-bottom: 2.5rem; padding: 2.5rem; background: var(--grad-surface);">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 1.25rem;">
+          <div style="width: 65px; height: 65px; border-radius: var(--radius-full); background: var(--grad-primary); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #fff; font-weight: 800; font-family: var(--font-heading); box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);">
+            {{ user.username[0]|upper }}
+          </div>
+          <div>
+            <h1 style="font-size: 1.8rem; margin-bottom: 0.25rem;">Hello, {{ user.username }}!</h1>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              <i class="fas fa-envelope"></i> {{ user.email }} &bull; Member since {{ user.created_at.strftime('%b %Y') }}
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <a href="{{ url_for('create_quiz') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i> Create New Quiz
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Counter Cards -->
+    <div class="dashboard-grid">
+      <div class="stat-card">
+        <span class="stat-number">{{ stats.total_taken }}</span>
+        <span class="stat-label">Quizzes Completed</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ stats.avg_score }}%</span>
+        <span class="stat-label">Average Performance</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ stats.total_created }}</span>
+        <span class="stat-label">Quizzes Created</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ stats.total_plays_received }}</span>
+        <span class="stat-label">Total Plays Received</span>
+      </div>
+    </div>
+
+    <!-- Tabbed Navigation / Sections -->
+    <div class="tabs-header">
+      <button class="tab-btn active" id="tabAttemptsBtn" onclick="switchDashboardTab('attempts')">
+        <i class="fas fa-history"></i> My Quiz History ({{ my_attempts|length }})
+      </button>
+      <button class="tab-btn" id="tabQuizzesBtn" onclick="switchDashboardTab('quizzes')">
+        <i class="fas fa-folder-open"></i> Created Quizzes ({{ my_quizzes|length }})
+      </button>
+    </div>
+
+    <!-- Section 1: Attempts History -->
+    <div id="sectionAttempts" class="card" style="margin-bottom: 2rem;">
+      <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;">Recent Quiz Attempts & Scores</h2>
+      {% if my_attempts %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Quiz Title</th>
+                <th>Category</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Time Spent</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for att in my_attempts %}
+                <tr>
+                  <td>
+                    <strong><a href="{{ url_for('quiz_detail', quiz_id=att.quiz.id) }}">{{ att.quiz.title }}</a></strong>
+                  </td>
+                  <td><span class="badge badge-category">{{ att.quiz.category }}</span></td>
+                  <td>{{ att.score }}/{{ att.total_questions }}</td>
+                  <td>
+                    {% if att.percentage >= 80 %}
+                      <span class="badge badge-easy">{{ att.percentage }}%</span>
+                    {% elif att.percentage >= 50 %}
+                      <span class="badge badge-medium">{{ att.percentage }}%</span>
+                    {% else %}
+                      <span class="badge badge-hard">{{ att.percentage }}%</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ att.time_taken_seconds }}s</td>
+                  <td style="color: var(--text-dim); font-size: 0.85rem;">{{ att.completed_at.strftime('%b %d, %Y') }}</td>
+                  <td>
+                    <a href="{{ url_for('quiz_result', attempt_id=att.id) }}" class="btn btn-secondary btn-sm">
+                      <i class="fas fa-chart-bar"></i> Review
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 2.5rem 1rem;">
+          <p style="color: var(--text-muted); margin-bottom: 1.25rem;">You haven't taken any quizzes yet.</p>
+          <a href="{{ url_for('quizzes') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-compass"></i> Explore Quizzes
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Section 2: Created Quizzes -->
+    <div id="sectionQuizzes" class="card" style="display: none; margin-bottom: 2rem;">
+      <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;">Quizzes You Created</h2>
+      {% if my_quizzes %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Difficulty</th>
+                <th>Questions</th>
+                <th>Total Plays</th>
+                <th>Avg. Score</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for q in my_quizzes %}
+                <tr>
+                  <td>
+                    <strong><a href="{{ url_for('quiz_detail', quiz_id=q.id) }}">{{ q.title }}</a></strong>
+                  </td>
+                  <td><span class="badge badge-category">{{ q.category }}</span></td>
+                  <td><span class="badge badge-{{ q.difficulty.lower() }}">{{ q.difficulty }}</span></td>
+                  <td>{{ q.question_count }}</td>
+                  <td>{{ q.total_attempts }}</td>
+                  <td>{{ q.average_score }}%</td>
+                  <td>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <a href="{{ url_for('quiz_detail', quiz_id=q.id) }}" class="btn btn-secondary btn-sm" title="View Quiz">
+                        <i class="fas fa-eye"></i>
+                      </a>
+                      <form method="POST" action="{{ url_for('delete_quiz', quiz_id=q.id) }}" onsubmit="return confirm('Are you sure you want to delete this quiz?');" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm" title="Delete Quiz">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 2.5rem 1rem;">
+          <p style="color: var(--text-muted); margin-bottom: 1.25rem;">You haven't created any quizzes yet.</p>
+          <a href="{{ url_for('create_quiz') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus-circle"></i> Create Your First Quiz
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function switchDashboardTab(tab) {
+    const secAttempts = document.getElementById('sectionAttempts');
+    const secQuizzes = document.getElementById('sectionQuizzes');
+    const btnAttempts = document.getElementById('tabAttemptsBtn');
+    const btnQuizzes = document.getElementById('tabQuizzesBtn');
+
+    if (tab === 'attempts') {
+      secAttempts.style.display = 'block';
+      secQuizzes.style.display = 'none';
+      btnAttempts.classList.add('active');
+      btnQuizzes.classList.remove('active');
+    } else {
+      secAttempts.style.display = 'none';
+      secQuizzes.style.display = 'block';
+      btnAttempts.classList.remove('active');
+      btnQuizzes.classList.add('active');
+    }
+  }
+</script>
+{% endblock %}

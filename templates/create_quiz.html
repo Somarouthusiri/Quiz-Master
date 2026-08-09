@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Create a New Quiz - QuizMaster{% endblock %}
+
+{% block content %}
+<section style="padding: 3.5rem 0;">
+  <div class="container container-narrow">
+
+    <div style="margin-bottom: 2rem;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+
+    <div class="section-header" style="margin-bottom: 1.5rem;">
+      <div>
+        <h1 class="section-title">Quiz Builder</h1>
+        <p class="section-subtitle">Create and publish an interactive quiz for the community</p>
+      </div>
+    </div>
+
+    <form id="quizBuilderForm">
+      <!-- Quiz Meta Info Card -->
+      <div class="builder-card">
+        <h2 style="font-size: 1.3rem; margin-bottom: 1.25rem; color: var(--primary-light);">
+          <i class="fas fa-info-circle"></i> Basic Quiz Information
+        </h2>
+
+        <div class="form-group">
+          <label class="form-label" for="quizTitle">Quiz Title *</label>
+          <input type="text" id="quizTitle" class="form-control" style="width: 100%;" placeholder="e.g. Master JavaScript Fundamentals" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="quizDescription">Description / Overview</label>
+          <textarea id="quizDescription" class="form-control" style="width: 100%;" rows="3" placeholder="Briefly describe what learners will test in this quiz..."></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="quizCategory">Category</label>
+            <select id="quizCategory" class="form-select" style="width: 100%;">
+              <option value="Programming">Programming</option>
+              <option value="Technology">Technology</option>
+              <option value="Science">Science</option>
+              <option value="General Knowledge">General Knowledge</option>
+              <option value="History">History</option>
+              <option value="Geography">Geography</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Languages">Languages</option>
+              <option value="Pop Culture">Pop Culture</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="quizDifficulty">Difficulty Level</label>
+            <select id="quizDifficulty" class="form-select" style="width: 100%;">
+              <option value="Easy">Easy</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="quizTimeLimit">Time Limit (Minutes)</label>
+            <input type="number" id="quizTimeLimit" class="form-control" style="width: 100%;" min="0" max="180" value="5" placeholder="0 for untimed">
+            <span class="form-hint">Set to 0 for unlimited time</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Questions Section -->
+      <div class="section-header" style="margin-top: 2.5rem; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.4rem;">Questions & Multiple-Choice Answers</h2>
+          <p class="section-subtitle">Add questions, type in options, and select the radio button next to the correct answer.</p>
+        </div>
+      </div>
+
+      <div id="questionsList">
+        <!-- Dynamic Question Blocks will be inserted here via JS -->
+      </div>
+
+      <!-- Add Question Button -->
+      <div style="text-align: center; margin: 2rem 0;">
+        <button type="button" class="btn btn-secondary btn-lg" id="addQuestionBtn" style="border-style: dashed;">
+          <i class="fas fa-plus-circle"></i> Add Another Question
+        </button>
+      </div>
+
+      <!-- Submit & Publish Actions -->
+      <div class="builder-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="color: var(--text-muted); font-size: 0.9rem;">
+          <i class="fas fa-shield-alt"></i> Quizzes are published immediately and accessible to all users.
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" id="saveQuizBtn">
+          <i class="fas fa-paper-plane"></i> Publish Quiz
+        </button>
+      </div>
+    </form>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/quiz_builder.js') }}"></script>
+{% endblock %}

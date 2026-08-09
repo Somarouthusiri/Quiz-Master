@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizMaster - Modern Online Quiz Maker & Challenge Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-pill">
+      <i class="fas fa-sparkles"></i> The Ultimate Interactive Quiz Platform
+    </div>
+    <h1 class="hero-title">Create, Challenge & Master Knowledge Instantly</h1>
+    <p class="hero-subtitle">
+      Design rich multiple-choice quizzes in seconds, test your skills across trending topics, and get real-time feedback with in-depth explanations.
+    </p>
+
+    <div class="hero-cta">
+      {% if current_user %}
+        <a href="{{ url_for('create_quiz') }}" class="btn btn-primary btn-lg" id="heroCreateBtn">
+          <i class="fas fa-plus-circle"></i> Create a Quiz
+        </a>
+        <a href="{{ url_for('quizzes') }}" class="btn btn-secondary btn-lg" id="heroExploreBtn">
+          <i class="fas fa-play"></i> Start Taking Quizzes
+        </a>
+      {% else %}
+        <a href="javascript:void(0)" class="btn btn-primary btn-lg auth-trigger" id="heroCreateBtn" data-auth-target="{{ url_for('create_quiz') }}" data-auth-msg="Please log in into your account first to create and build custom quizzes.">
+          <i class="fas fa-plus-circle"></i> Create a Quiz
+        </a>
+        <a href="javascript:void(0)" class="btn btn-secondary btn-lg auth-trigger" id="heroExploreBtn" data-auth-target="{{ url_for('quizzes') }}" data-auth-msg="Please log in into your account first to explore and take quizzes.">
+          <i class="fas fa-play"></i> Start Taking Quizzes
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Live Stats -->
+    <div class="stats-banner">
+      <div class="stat-card">
+        <span class="stat-number">{{ stats.total_quizzes }}</span>
+        <span class="stat-label">Published Quizzes</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ stats.total_attempts }}</span>
+        <span class="stat-label">Quizzes Completed</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ stats.total_users }}</span>
+        <span class="stat-label">Active Learners</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Categories -->
+<section style="padding: 3.5rem 0;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Popular Categories</h2>
+        <p class="section-subtitle">Discover quizzes tailored to your favorite domains</p>
+      </div>
+      {% if current_user %}
+        <a href="{{ url_for('quizzes') }}" class="btn btn-outline btn-sm">
+          View All <i class="fas fa-arrow-right"></i>
+        </a>
+      {% else %}
+        <a href="javascript:void(0)" class="btn btn-outline btn-sm auth-trigger" data-auth-target="{{ url_for('quizzes') }}" data-auth-msg="Please log in into your account first to view all categories.">
+          View All <i class="fas fa-arrow-right"></i>
+        </a>
+      {% endif %}
+    </div>
+
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;">
+      {% for cat in categories %}
+        {% if current_user %}
+          <a href="{{ url_for('quizzes', category=cat) }}" class="btn btn-secondary" style="border-radius: var(--radius-full); font-size: 0.9rem;">
+            <i class="fas fa-tag" style="color: var(--primary-light);"></i> {{ cat }}
+          </a>
+        {% else %}
+          <a href="javascript:void(0)" class="btn btn-secondary auth-trigger" style="border-radius: var(--radius-full); font-size: 0.9rem;" data-auth-target="{{ url_for('quizzes', category=cat) }}" data-auth-msg="Please log in into your account first to explore {{ cat }} quizzes.">
+            <i class="fas fa-tag" style="color: var(--primary-light);"></i> {{ cat }}
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Quizzes Grid -->
+<section style="padding: 1rem 0 4rem;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Featured Quizzes</h2>
+        <p class="section-subtitle">Handpicked quizzes ready for you to challenge right now</p>
+      </div>
+      {% if current_user %}
+        <a href="{{ url_for('quizzes') }}" class="btn btn-outline btn-sm">
+          Explore Library <i class="fas fa-grid-2"></i>
+        </a>
+      {% else %}
+        <a href="javascript:void(0)" class="btn btn-outline btn-sm auth-trigger" data-auth-target="{{ url_for('quizzes') }}" data-auth-msg="Please log in into your account first to explore the quiz library.">
+          Explore Library <i class="fas fa-grid-2"></i>
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="quiz-grid">
+      {% for quiz in featured_quizzes %}
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+            <span class="badge badge-category">{{ quiz.category }}</span>
+            <span class="badge badge-{{ quiz.difficulty.lower() }}">{{ quiz.difficulty }}</span>
+          </div>
+
+          <h3 class="card-title">{{ quiz.title }}</h3>
+          <p class="card-desc">{{ quiz.description or 'No description provided.' }}</p>
+
+          <div class="card-meta">
+            <div class="card-meta-item">
+              <i class="fas fa-list-ol"></i> {{ quiz.question_count }} Questions
+            </div>
+            <div class="card-meta-item">
+              <i class="fas fa-stopwatch"></i> {% if quiz.time_limit > 0 %}{{ quiz.time_limit }} min{% else %}Untimed{% endif %}
+            </div>
+            <div class="card-meta-item">
+              <i class="fas fa-users"></i> {{ quiz.total_attempts }} plays
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: auto;">
+            {% if current_user %}
+              <a href="{{ url_for('quiz_detail', quiz_id=quiz.id) }}" class="btn btn-primary btn-block">
+                <i class="fas fa-play"></i> Take Quiz
+              </a>
+            {% else %}
+              <a href="javascript:void(0)" class="btn btn-primary btn-block auth-trigger" data-auth-target="{{ url_for('quiz_detail', quiz_id=quiz.id) }}" data-auth-msg="Please log in into your account first to take '{{ quiz.title }}'.">
+                <i class="fas fa-play"></i> Take Quiz
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+          <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1.5rem;">No quizzes created yet. Be the first creator!</p>
+          {% if current_user %}
+            <a href="{{ url_for('create_quiz') }}" class="btn btn-primary">
+              <i class="fas fa-plus-circle"></i> Create First Quiz
+            </a>
+          {% else %}
+            <a href="javascript:void(0)" class="btn btn-primary auth-trigger" data-auth-target="{{ url_for('create_quiz') }}" data-auth-msg="Please log in into your account first to create a quiz.">
+              <i class="fas fa-plus-circle"></i> Create First Quiz
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works & Features -->
+<section style="padding: 4rem 0; background: var(--bg-secondary); border-top: 1px solid var(--border-glass); border-bottom: 1px solid var(--border-glass);">
+  <div class="container">
+    <div style="text-align: center; max-width: 600px; margin: 0 auto 3rem;">
+      <h2 class="section-title">Why QuizMaster?</h2>
+      <p class="section-subtitle">Everything you need for engaging knowledge assessments</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.75rem;">
+      <div class="card" style="text-align: center;">
+        <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(99, 102, 241, 0.15); color: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 1.25rem;">
+          <i class="fas fa-magic"></i>
+        </div>
+        <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Dynamic Quiz Builder</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Effortlessly create quizzes with custom multiple-choice options, answer keys, time limits, and explanations.</p>
+      </div>
+
+      <div class="card" style="text-align: center;">
+        <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 1.25rem;">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Instant Feedback</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Get immediate scoring, percentage breakdown, correct answers review, and question explanations.</p>
+      </div>
+
+      <div class="card" style="text-align: center;">
+        <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 1.25rem;">
+          <i class="fas fa-mobile-alt"></i>
+        </div>
+        <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Fully Responsive</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Optimized for high performance and smooth interactive experience on desktop, tablets, and smartphones.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
